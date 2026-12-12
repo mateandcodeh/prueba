@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prueba LaFabricApp APK</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --card: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #8b5cf6;
+    --ok: #2f9e6e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+  .app {
+    width: 100%;
+    max-width: 480px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    display: grid;
+    gap: 16px;
+  }
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  h1 { font-size: 20px; }
+  .badge {
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(47, 158, 110, 0.16);
+    color: #5eead4;
+    border: 1px solid rgba(47, 158, 110, 0.45);
+    white-space: nowrap;
+  }
+  .sub { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+  .box {
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    display: grid;
+    gap: 10px;
+  }
+  .counter-val {
+    font-size: 36px;
+    font-weight: 700;
+    text-align: center;
+    color: #c4b5fd;
+  }
+  .row { display: flex; gap: 8px; }
+  button {
+    flex: 1;
+    padding: 11px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #21262d;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  button:active { transform: scale(0.99); }
+  input {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #010409;
+    color: var(--text);
+    font-size: 14px;
+  }
+  .info { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+  .ok-txt { color: #6ee7b7; font-weight: 600; }
+</style>
+</head>
+<body>
+  <main class="app">
+    <div class="top">
+      <h1>App de Prueba APK</h1>
+      <span class="badge" id="envBadge">Detectando entorno…</span>
+    </div>
+    <p class="sub">
+      HTML autocontenido listo para compilar con LaFabricApp y comprobar pantalla, toque, almacenamiento local e instalación en Android.
+    </p>
+
+    <section class="box">
+      <div class="info">Contador de prueba (persistente)</div>
+      <div class="counter-val" id="countVal">0</div>
+      <div class="row">
+        <button type="button" id="btnMinus">-1</button>
+        <button type="button" class="primary" id="btnPlus">+1</button>
+        <button type="button" id="btnReset">Reiniciar</button>
+      </div>
+    </section>
+
+    <section class="box">
+      <label for="noteInput" class="info">Nota rápida guardada en el dispositivo</label>
+      <input id="noteInput" type="text" placeholder="Escribí algo para probar…">
+      <div class="row">
+        <button type="button" class="primary" id="btnSaveNote">Guardar nota</button>
+      </div>
+      <div class="info" id="noteSaved">Sin nota guardada todavía.</div>
+    </section>
+
+    <section class="box">
+      <div class="info" id="deviceInfo"></div>
+    </section>
+  </main>
+
+  <script>
+    const KEY_COUNT = 'lf_test_count_v1';
+    const KEY_NOTE = 'lf_test_note_v1';
+
+    let count = parseInt(localStorage.getItem(KEY_COUNT) || '0', 10) || 0;
+    const countEl = document.getElementById('countVal');
+    const noteInput = document.getElementById('noteInput');
+    const noteSaved = document.getElementById('noteSaved');
+    const envBadge = document.getElementById('envBadge');
+    const deviceInfo = document.getElementById('deviceInfo');
+
+    function renderCount() {
+      countEl.textContent = String(count);
+      localStorage.setItem(KEY_COUNT, String(count));
+    }
+
+    function renderNote(txt) {
+      if (txt) {
+        noteSaved.innerHTML = 'Guardado: <span class="ok-txt">' +
+          txt.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') +
+          '</span>';
+      } else {
+        noteSaved.textContent = 'Sin nota guardada todavía.';
+      }
+    }
+
+    document.getElementById('btnPlus').onclick = () => { count += 1; renderCount(); };
+    document.getElementById('btnMinus').onclick = () => { count -= 1; renderCount(); };
+    document.getElementById('btnReset').onclick = () => { count = 0; renderCount(); };
+    document.getElementById('btnSaveNote').onclick = () => {
+      const val = noteInput.value.trim();
+      localStorage.setItem(KEY_NOTE, val);
+      renderNote(val);
+    };
+
+    const isCap = Boolean(window.Capacitor);
+    const isAndroid = /android/i.test(navigator.userAgent);
+    envBadge.textContent = isCap ? 'Capacitor APK' : (isAndroid ? 'Android Web/Browser' : 'Navegador Web');
+    deviceInfo.textContent =
+      'Resolución: ' + window.innerWidth + 'x' + window.innerHeight +
+      ' · Idioma: ' + (navigator.language || 'es') +
+      ' · Online: ' + (navigator.onLine ? 'Sí' : 'No');
+
+    const savedNote = localStorage.getItem(KEY_NOTE) || '';
+    noteInput.value = savedNote;
+    renderCount();
+    renderNote(savedNote);
+  </script>
+<meta http-equiv="X-Content-Type-Options" content="nosniff">
+<meta name="referrer" content="no-referrer">
+<script id="lf-privacy-shield">(function(){window.lfSafeText=function(el,v){if(!el)return;el.textContent=v==null?'':String(v);};document.addEventListener('click',function(ev){var a=ev.target&&ev.target.closest?ev.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href')||'';if(/^https?:\/\//i.test(h)){var rel=new Set((a.getAttribute('rel')||'').toLowerCase().split(/\s+/).filter(Boolean));rel.add('noopener');rel.add('noreferrer');a.setAttribute('rel',Array.from(rel).join(' '));}},true);try{window.eval=function(){throw new Error('eval bloqueado');};window.Function=function(){throw new Error('Function bloqueado');};}catch(e){}})();</script>
+</body>
+</html>
